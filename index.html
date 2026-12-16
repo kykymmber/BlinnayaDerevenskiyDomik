@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Деревенский Домик — блинная в Саранске</title>
+<meta name="description" content="Блинная «Деревенский Домик» в Саранске: фирменные блины, вареники и домашняя кухня.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;600;800&family=Ruslan+Display&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+/* Стили для модального окна и админки */
+dialog { border: none; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); padding: 0; max-width: 500px; width: 100%; }
+dialog::backdrop { background: rgba(0,0,0,0.6); backdrop-filter: blur(3px); }
+.sh { padding: 25px; position: relative; background: #fffaf1; color: #38271d; }
+.sh h3 { margin-top: 0; font-family: "Ruslan Display", serif; font-size: 26px; color: #754326; }
+.x { position: absolute; top: 15px; right: 15px; background: none; border: none; font-size: 28px; cursor: pointer; color: #754326; line-height: 1; }
+.sh label { display: block; margin-bottom: 12px; font-size: 14px; font-weight: 600; color: #4b2b1b; }
+.sh input, .sh textarea { width: 100%; padding: 12px; margin-top: 5px; border: 1px solid #eadcc8; border-radius: 8px; font-family: inherit; font-size: 14px; box-sizing: border-box; color: #38271d; }
+.sh .cta { width: 100%; padding: 14px; background: #754326; color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; margin-top: 15px; font-size: 16px; transition: 0.2s; }
+.sh .cta:hover { background: #4b2b1b; }
+.sh .link { width: 100%; background: none; border: none; color: #927b68; margin-top: 15px; cursor: pointer; text-decoration: underline; font-size: 13px; }
+.sh .total { text-align: right; font-size: 20px; font-weight: bold; margin: 15px 0; border-top: 1px solid #eadcc8; padding-top: 15px; color: #754326; }
+.cart-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px dashed #eadcc8; font-size: 15px; color: #38271d;}
+.qty-btn { background: #f7efe2; border: none; border-radius: 6px; width: 28px; height: 28px; cursor: pointer; font-weight: bold; color: #754326; font-size: 16px;}
+
+/* Стили админки */
+.admin-wrapper { background: #f7efe2; padding: 40px 20px; min-height: 100vh; box-sizing: border-box; }
+.admin-box { max-width: 800px; margin: 0 auto; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); }
+.admin-title { margin-top: 0; text-align: center; font-family: "Ruslan Display", serif; font-size: 32px; color: #754326; }
+.admin-order { border: 1px solid #eadcc8; padding: 20px; border-radius: 10px; margin-bottom: 20px; background: #fffdf9; }
+.admin-header { display: flex; justify-content: space-between; border-bottom: 2px solid #eadcc8; padding-bottom: 12px; margin-bottom: 12px; }
+.status-badge { padding: 5px 10px; border-radius: 12px; font-size: 12px; font-weight: bold; background: #f4c968; color: #38271d; }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <a class="logo" href="#top">🥞 Деревенский Домик</a>
+  <nav id="mainNav">
+    <a href="#menu">Меню</a>
+    <a href="#reviews">Отзывы</a>
+    <a href="#faq">Вопросы</a>
+    <a href="#where">Адреса</a>
+    <button id="accountBtn" type="button" style="background:#f4c968;color:#38271d;border:0;border-radius:8px;padding:6px 12px;font-weight:bold;cursor:pointer;">👤 Аккаунт</button>
+    <a href="#" id="adminBtn" style="color: #f4c968; border: 1px dashed #f4c968; border-radius: 8px; padding: 4px 12px; font-weight: bold; margin-left: 10px;">🔐 Админ</a>
+  </nav>
+  <button id="accountBtnMobile" type="button" style="background:transparent;color:#f4c968;border:1px solid #f4c968;border-radius:99px;padding:8px 10px;font-weight:bold;cursor:pointer;">👤</button>
+  <button class="cart" id="cart" type="button" aria-label="Открыть корзину">🛒 <span id="cart-count">0</span></button>
+</header>
+<div class="orn"></div>
+
+<!-- СЕКЦИЯ АДМИНКИ -->
+<section id="adminPanel" style="display: none;">
+  <div class="admin-wrapper">
+    <div class="admin-box" id="adminLoginBox">
+      <h2 class="admin-title">Вход в админ-панель</h2>
+      <p style="text-align:center; color:#927b68; margin-bottom:25px;">Введите код доступа для просмотра заказов</p>
+      <input type="password" id="adminCode" placeholder="••••••••" style="width:100%; padding:15px; text-align:center; font-size:24px; letter-spacing:8px; border:2px solid #eadcc8; border-radius:8px; margin-bottom:15px; outline:none; color: #38271d;">
+      <p id="adminError" style="color:red; text-align:center; display:none; margin-bottom:15px; font-weight:bold;">Неверный код</p>
+      
+      <button id="loginBtn" style="width:100%; background:#754326; color:white; border:none; padding:14px; border-radius:8px; font-weight:bold; font-size:16px; cursor:pointer; margin-bottom:12px;">Войти</button>
+      <button id="closeAdminBtn" style="width:100%; background:transparent; color:#754326; border:2px solid #754326; padding:12px; border-radius:8px; font-weight:bold; font-size:16px; cursor:pointer;">Вернуться на сайт</button>
+    </div>
+
+    <div class="admin-box" id="adminOrdersBox" style="display:none; max-width:1000px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:25px;">
+        <h2 class="admin-title" style="margin:0; text-align:left;">📋 Заказы</h2>
+        <div>
+          <button id="refreshBtn" style="background:transparent; border:2px solid #754326; color:#754326; padding:8px 15px; border-radius:8px; font-weight:bold; cursor:pointer;">🔄 Обновить</button>
+          <button id="logoutBtn" style="background:#c0392b; border:none; color:white; padding:10px 15px; border-radius:8px; font-weight:bold; cursor:pointer; margin-left:5px;">Выйти</button>
+        </div>
+      </div>
+      <div id="adminOrdersList"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ОСНОВНОЙ САЙТ -->
+<div id="mainSite">
+  <section class="hero" id="top">
+    <div>
+      <div class="stack">🥞</div>
+      <h1>Деревенский Домик</h1>
+      <p class="lead">Блинная в Саранске. Тонкие блины, домашние вареники и горячее, как у бабушки в деревне.</p>
+      <div class="btns">
+        <a class="btn" href="#menu">Смотреть меню</a>
+        <a class="btn ghost" href="#where">Как добраться</a>
+      </div>
+    </div>
+  </section>
+  <div class="orn"></div>
+
+  <main>
+    <section class="wrap" id="menu">
+      <h2>Меню</h2>
+      <input id="q" type="search" placeholder="Найти блюдо, например «вишня»" aria-label="Поиск по меню">
+      <nav class="chips" id="chips" aria-label="Категории меню"></nav>
+      <div id="out"><p style="text-align:center; padding: 20px;">Загружаем меню из базы...</p></div>
+      <p id="empty" hidden style="text-align:center; color:#888;">Ничего не нашлось. Попробуйте другое слово.</p>
+    </section>
+
+    <section class="wrap" id="reviews">
+      <h2>Что говорят гости</h2>
+      <div class="rev">
+        <article><div class="stars">★★★★★</div><p>Блин «Илья Муромец» огромный и очень сытный. Пришли компанией, никто не ушёл голодным.</p><b>Анастасия</b></article>
+        <article><div class="stars">★★★★★</div><p>Вареники с вишней как у бабушки. Приятная атмосфера, заказ принесли быстро.</p><b>Дмитрий</b></article>
+        <article><div class="stars">★★★★★</div><p>Любимое место для семейных обедов. Блинов много, и сладких, и с начинкой. Дети в восторге.</p><b>Марина</b></article>
+        <article><div class="stars">★★★★★</div><p>Жаркое по-деревенски на вкус домашнее. Цены приятные, обязательно вернёмся.</p><b>Игорь</b></article>
+      </div>
+      <p class="note">Примеры отзывов для учебного проекта.</p>
+    </section>
+
+    <section class="wrap" id="faq">
+      <h2>Частые вопросы</h2>
+      <div class="faq">
+        <details><summary>Где находится блинная «Деревенский домик»?</summary><p>Мы ждём вас по адресу: г. Саранск, ул. Первомайская, 7. Перед визитом советуем быстро уточнить адрес в нашей группе ВК — иногда встречаются старые варианты в справочниках.</p></details>
+        <details><summary>В какие часы вы работаете?</summary><p>Ежедневно с 10:00 до 20:00 (с 1 мая-1 октября до 21:00).</p></details>
+        <details><summary>Можно ли заказать еду навынос?</summary><p>Да, у нас есть заказ навынос — соберите свой мини-набор из блинов, шашлыка, супов и напитков.</p></details>
+        <details><summary>Какие блины у вас самые популярные?</summary><p>Чаще всего гости берут блины с мясом, с творогом и изюмом, а также с маслом и сметаной — это классика, которая нравится большинству.</p></details>
+        <details><summary>Есть ли у вас летняя зона?</summary><p>Да — летом мы открываем уютную зону со столиками и зонтиками. Отлично подходит для неспешного завтрака или обеда на свежем воздухе.</p></details>
+        <details><summary>Как с вами связаться?</summary><p>Позвоните по телефону <a href="tel:+79027141885">+7 (902) 714-18-85</a> или напишите в нашу группу ВКонтакте — с радостью всё подскажем.</p></details>
+      </div>
+    </section>
+
+<section class="wrap" id="where">
+  <h2>Где нас найти</h2>
+
+  <iframe id="map"
+    src="https://yandex.ru/map-widget/v1/?text=%D0%A1%D0%B0%D1%80%D0%B0%D0%BD%D1%81%D0%BA%2C%20%D1%83%D0%BB.%20%D0%9F%D0%B5%D1%80%D0%B2%D0%BE%D0%BC%D0%B0%D0%B9%D1%81%D0%BA%D0%B0%D1%8F%2C%207&z=16"
+    width="100%" height="340" frameborder="0" allowfullscreen>
+  </iframe>
+
+  <p class="addr">Саранск, ул. Первомайская, 7.
+    <a id="yaLink" target="_blank" rel="noopener"
+       href="https://yandex.ru/maps/?text=%D0%A1%D0%B0%D1%80%D0%B0%D0%BD%D1%81%D0%BA%2C%20%D1%83%D0%BB.%20%D0%9F%D0%B5%D1%80%D0%B2%D0%BE%D0%BC%D0%B0%D0%B9%D1%81%D0%BA%D0%B0%D1%8F%2C%207">
+       Открыть в Яндекс Картах
+    </a>
+  </p>
+</section>
+
+  <footer id="foot">
+    <div class="orn"></div>
+    <p class="fl">🥞 Деревенский Домик</p>
+    <p>Саранск, ул. Первомайская, 7</p>
+    <p>Ежедневно с 10:00 до 21:00</p>
+    <a class="up" href="tel:+79027141885">+7 (902) 714-18-85</a>
+    <a class="up" href="#top">Наверх</a>
+  </footer>
+</div>
+
+<!-- Личный кабинет -->
+<dialog id="accountDialog"><div class="sh">
+  <button class="x" type="button" data-account-close aria-label="Закрыть">×</button>
+  <div id="authForms">
+    <h3>Личный кабинет</h3>
+    <p style="color:#927b68;margin-bottom:12px;">Зарегистрируйтесь, чтобы сохранять и смотреть свои заказы.</p>
+    <div id="authTabs" style="display:flex;gap:8px;margin:12px 0;">
+      <button type="button" id="showLogin" class="cta" style="margin:0;">Вход</button>
+      <button type="button" id="showSignup" class="cta" style="margin:0;background:#eadcc8;color:#38271d;">Регистрация</button>
+    </div>
+    <form id="loginForm">
+      <label>Email<input name="email" type="email" required autocomplete="email" placeholder="you@example.com"></label>
+      <label>Пароль<input name="password" type="password" required minlength="6" autocomplete="current-password" placeholder="Ваш пароль"></label>
+      <button class="cta" type="submit">Войти</button>
+    </form>
+    <form id="signupForm" hidden>
+      <label>Ваше имя<input name="name" required autocomplete="name" placeholder="Как к вам обращаться"></label>
+      <label>Email<input name="email" type="email" required autocomplete="email" placeholder="you@example.com"></label>
+      <label>Пароль<input name="password" type="password" required minlength="6" autocomplete="new-password" placeholder="Минимум 6 символов"></label>
+      <button class="cta" type="submit">Зарегистрироваться</button>
+    </form>
+   <form id="otpForm" hidden>
+  <p style="margin:12px 0;color:#754326;">Мы отправили код на вашу почту. Введите 8 цифр:</p>
+  <label>Код подтверждения
+    <input name="token" type="text" inputmode="numeric" autocomplete="one-time-code"
+           maxlength="8" required placeholder="12345678"
+           style="width:100%; box-sizing:border-box; padding:12px; font-size:22px; letter-spacing:6px; text-align:center; font-family:monospace;">
+  </label>
+  <button class="cta" type="submit">Подтвердить почту</button>
+  <button class="link" id="resendCode" type="button">Отправить код ещё раз</button>
+</form>
+    <p id="authMessage" role="status" style="margin-top:12px;color:#754326;font-size:14px;"></p>
+  </div>
+  <div id="accountHome" hidden>
+    <h3>Мои заказы</h3>
+    <p id="accountEmail" style="color:#927b68;margin-bottom:14px;"></p>
+    <div id="myOrders"><p>Загрузка заказов…</p></div>
+    <button class="link" id="accountLogout" type="button">Выйти из аккаунта</button>
+  </div>
+</div></dialog>
+
+<!-- МОДАЛЬНОЕ ОКНО КОРЗИНЫ -->
+<dialog id="sheet"><div class="sh">
+  <button class="x" type="button" data-close aria-label="Закрыть">×</button>
+  
+  <div id="cartView">
+    <h3>Ваш заказ</h3>
+    <div id="cartList"></div>
+    <div class="total" id="cartTotal">0 ₽</div>
+    <button class="cta" id="toForm" type="button">Оформить заказ</button>
+  </div>
+
+  <form id="formView" hidden>
+    <h3>Оформление заказа</h3>
+    <p style="color:#888; margin-bottom:20px;">Остался последний шаг до вкусного обеда</p>
+    
+    <label>Ваше имя *
+      <input name="fname" required autocomplete="name" placeholder="Например, Анна">
+    </label>
+    
+    <label>Номер телефона *
+      <input name="phone" type="tel" inputmode="tel" required autocomplete="tel" placeholder="8 999 123-45-67">
+    </label>
+
+    <div style="background: #f7efe2; padding: 12px; border-radius: 8px; font-size: 14px; color: #754326; font-weight: 600; margin-bottom: 15px; border: 1px dashed #eadcc8;">
+      🛍️ Способ получения: <b>Самовывоз</b> (Саранск, ул. Первомайская, 7)
+    </div>
+
+    <label>Комментарий к заказу
+      <textarea name="note" rows="3" placeholder="Пожелания к заказу..."></textarea>
+    </label>
+    
+    <button class="cta" type="submit" style="margin-top:20px;">Подтвердить заказ</button>
+    <button class="link" type="button" id="back">← Назад к корзине</button>
+  </form>
+
+  <div id="doneView" hidden style="text-align:center; padding:20px 0;">
+    <div style="font-size:60px; margin-bottom:10px;">🌻</div>
+    <h3>Заказ принят!</h3>
+    <p id="doneInfo" style="font-size:15px; color:#4b2b1b; margin-bottom:25px; line-height:1.5;"></p>
+    <button class="cta" type="button" data-close>Вернуться на сайт</button>
+  </div>
+</div></dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+// --- НАСТРОЙКИ SUPABASE ---
+window.SUPABASE_URL  = "https://ajzlhsjlnqpuhkxoroli.supabase.co";
+window.SUPABASE_ANON = "sb_publishable_INnE1lh7dBz2W7h5g_9IFQ_MpL6HA8E";
+window.ADMIN_CODE    = "16072008";
+
+const { createClient } = supabase;
+const db = createClient(window.SUPABASE_URL, window.SUPABASE_ANON, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
+
+let products = [];
+const cart = new Map();
+let activeFilter = "Все меню";
+
+// Хелперы
+const $ = s => document.querySelector(s);
+const money = n => `${Number(n).toLocaleString("ru-RU")} ₽`;
+const escapeHtml = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+// Загрузка товаров
+async function loadProducts() {
+  try {
+    const { data, error } = await db.from("products").select("*").eq("is_active", true).order("id");
+    if (error) throw error;
+    products = data || [];
+    renderCategories();
+    renderMenu();
+  } catch (err) {
+    console.error("Ошибка загрузки меню:", err);
+    $("#out").innerHTML = `<p style="text-align:center; color:#c0392b; font-weight:bold;">Ошибка базы данных. Меню не загружено.</p>`;
+  }
+}
+
+// Отрисовка категорий
+function renderCategories() {
+  const chips = $("#chips");
+  const categories = [...new Set(products.map(p => p.category))];
+  
+  chips.innerHTML = `<button class="chip active" data-cat="Все меню">Всё меню</button>` +
+    categories.map(c => `<button class="chip" data-cat="${escapeHtml(c)}">${escapeHtml(c)}</button>`).join("");
+  
+  chips.addEventListener("click", e => {
+    if(e.target.classList.contains("chip")) {
+      document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+      e.target.classList.add("active");
+      activeFilter = e.target.dataset.cat;
+      renderMenu();
+    }
+  });
+}
+
+// Отрисовка меню
+function renderMenu() {
+  const query = $("#q").value.trim().toLowerCase();
+  const filtered = products.filter(p => 
+    (activeFilter === "Все меню" || p.category === activeFilter) &&
+    `${p.name} ${p.description || ""}`.toLowerCase().includes(query)
+  );
+
+  if (!filtered.length) {
+    $("#out").innerHTML = "";
+    $("#empty").hidden = false;
+    return;
+  }
+  $("#empty").hidden = true;
+
+  const groups = [...new Set(filtered.map(p => p.category))];
+  
+  $("#out").innerHTML = groups.map(cat => `
+    <div class="cat-group" style="margin-bottom: 40px;">
+      <h3 style="font-family: 'Ruslan Display', serif; font-size: 26px; color: #754326; margin-bottom: 20px; border-bottom: 2px solid #eadcc8; padding-bottom: 10px;">${escapeHtml(cat)}</h3>
+      <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(240px, 1fr)); gap:20px;">
+        ${filtered.filter(p => p.category === cat).map(p => `
+          <div style="background:#fff; border:1px solid #eadcc8; border-radius:12px; padding:20px; display:flex; flex-direction:column; justify-content:space-between; box-shadow: 0 4px 15px rgba(0,0,0,0.03); transition: 0.2s;">
+            <div>
+              <div style="font-size:50px; text-align:center; margin-bottom:15px;">${p.emoji || '🍽'}</div>
+              <div style="font-weight:800; font-size:16px; margin-bottom:8px; color:#38271d; line-height:1.3;">${escapeHtml(p.name)}</div>
+              <div style="font-size:13px; color:#927b68; margin-bottom:20px;">${escapeHtml(p.description || '')}</div>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <div style="font-weight:800; color:#754326; font-size:18px;">
+                ${p.price == null ? "Уточнить" : money(p.price)}
+                ${p.unit ? `<small style="font-size:11px; color:#888; font-weight:normal;">${escapeHtml(p.unit)}</small>` : ""}
+              </div>
+              <button onclick="addToCart(${p.id})" style="background:#754326; color:white; border:none; width:36px; height:36px; border-radius:8px; font-size:24px; cursor:pointer; display:flex; align-items:center; justify-content:center;" ${p.price == null ? 'disabled' : ''}>+</button>
+            </div>
+          </div>
+        `).join("")}
+      </div>
+    </div>
+  `).join("");
+}
+
+$("#q").addEventListener("input", renderMenu);
+
+// Логика корзины
+window.addToCart = function(id) {
+  const p = products.find(x => x.id === id);
+  if (!p || p.price == null) return;
+  cart.set(id, (cart.get(id) || 0) + 1);
+  updateCartUI();
+};
+
+function updateCartUI() {
+  const count = [...cart.values()].reduce((a, b) => a + b, 0);
+  $("#cart-count").textContent = count;
+  
+  if (count === 0) {
+    $("#cartList").innerHTML = "<p style='text-align:center; color:#888; padding:20px 0;'>Корзина пока пуста</p>";
+    $("#cartTotal").textContent = "0 ₽";
+    $("#toForm").disabled = true;
+    return;
+  }
+  
+  let total = 0;
+  let html = "";
+  for (const [id, qty] of cart.entries()) {
+    const p = products.find(x => x.id === id);
+    total += p.price * qty;
+    html += `
+      <div class="cart-item">
+        <span style="font-weight:600;">${escapeHtml(p.name)}</span>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <button class="qty-btn" onclick="changeQty(${id}, -1)">-</button>
+          <span style="font-weight:bold; min-width:20px; text-align:center;">${qty}</span>
+          <button class="qty-btn" onclick="changeQty(${id}, 1)">+</button>
+          <span style="font-weight:bold; color:#754326; min-width:70px; text-align:right;">${money(p.price * qty)}</span>
+        </div>
+      </div>
+    `;
+  }
+  $("#cartList").innerHTML = html;
+  $("#cartTotal").textContent = money(total);
+  $("#toForm").disabled = false;
+}
+
+window.changeQty = function(id, delta) {
+  const next = (cart.get(id) || 0) + delta;
+  if (next <= 0) cart.delete(id); else cart.set(id, next);
+  updateCartUI();
+}
+
+// Управление модальным окном
+const dialog = $("#sheet");
+$("#cart").addEventListener("click", () => {
+  updateCartUI();
+  $("#cartView").hidden = false;
+  $("#formView").hidden = true;
+  $("#doneView").hidden = true;
+  dialog.showModal();
+});
+
+dialog.querySelectorAll("[data-close]").forEach(b => b.addEventListener("click", () => dialog.close()));
+
+$("#toForm").addEventListener("click", () => {
+  $("#cartView").hidden = true;
+  $("#formView").hidden = false;
+});
+
+$("#back").addEventListener("click", () => {
+  $("#cartView").hidden = false;
+  $("#formView").hidden = true;
+});
+
+// Отправка заказа в базу (только самовывоз)
+$("#formView").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const form = e.target;
+  const fname = form.fname.value.trim();
+  const phone = form.phone.value.trim();
+  const note = form.note.value.trim();
+
+  const items = [...cart.entries()].map(([id, quantity]) => ({ product_id: id, quantity }));
+  const btn = form.querySelector('button[type="submit"]');
+  btn.disabled = true; btn.textContent = "Отправляем...";
+
+  try {
+    const { data, error } = await db.rpc("create_order", {
+      p_customer_name: fname, 
+      p_phone: phone, 
+      p_delivery: "Самовывоз", 
+      p_address: null, 
+      p_comment: note, 
+      p_items: items
+    });
+    if (error) throw error;
+    
+    $("#doneInfo").innerHTML = `<b>${escapeHtml(fname)}</b>, спасибо!<br>Ваш заказ <b>№${data.order_id}</b> на сумму <b>${money(data.total)}</b> принят.<br>Ждем вас по адресу: ул. Первомайская, 7.`;
+    $("#formView").hidden = true;
+    $("#doneView").hidden = false;
+    
+    cart.clear();
+    updateCartUI();
+    form.reset();
+  } catch (err) {
+    alert("Ошибка при создании заказа: " + err.message);
+  } finally {
+    btn.disabled = false; btn.textContent = "Подтвердить заказ";
+  }
+});
+
+// --- АДМИН-ПАНЕЛЬ ---
+const adminBtn = $("#adminBtn");
+const adminPanel = $("#adminPanel");
+const mainSite = $("#mainSite");
+
+adminBtn.addEventListener("click", (e) => {
+  e.preventDefault();
+  adminPanel.style.display = "block";
+  mainSite.style.display = "none";
+  window.scrollTo(0,0);
+});
+
+$("#closeAdminBtn").addEventListener("click", () => {
+  adminPanel.style.display = "none";
+  mainSite.style.display = "block";
+});
+
+$("#loginBtn").addEventListener("click", async () => {
+  const code = $("#adminCode").value;
+  if (code === window.ADMIN_CODE) {
+    $("#adminLoginBox").style.display = "none";
+    $("#adminOrdersBox").style.display = "block";
+    loadAdminOrders();
+  } else {
+    $("#adminError").style.display = "block";
+  }
+});
+
+$("#adminCode").addEventListener("input", () => {
+  $("#adminError").style.display = "none";
+});
+
+$("#logoutBtn").addEventListener("click", () => {
+  adminPanel.style.display = "none";
+  mainSite.style.display = "block";
+  $("#adminLoginBox").style.display = "block";
+  $("#adminOrdersBox").style.display = "none";
+  $("#adminCode").value = "";
+});
+
+$("#refreshBtn").addEventListener("click", loadAdminOrders);
+
+async function loadAdminOrders() {
+  const list = $("#adminOrdersList");
+  list.innerHTML = "<p style='text-align:center;'>Загрузка заказов...</p>";
+  try {
+    const { data, error } = await db.rpc("get_orders", { p_admin_code: window.ADMIN_CODE });
+    if (error) throw error;
+    
+    if (!data || !data.length) {
+      list.innerHTML = "<div style='text-align:center; padding:40px; color:#888;'><h3>Заказов пока нет</h3><p>Как только поступит первый заказ, он появится здесь.</p></div>";
+      return;
+    }
+
+    list.innerHTML = data.map(o => `
+      <div class="admin-order">
+        <div class="admin-header">
+          <div>
+            <strong style="font-size:18px; color:#38271d;">Заказ №${o.id}</strong> <span style="color:#888; font-size:13px;">от ${new Date(o.created_at).toLocaleString("ru-RU")}</span><br>
+            <div style="margin-top:8px; font-size:15px; display:flex; gap:10px;">
+              <span style="background:#eadcc8; color:#38271d !important; padding:5px 10px; border-radius:5px; font-weight:bold; display:inline-block;">👤 ${escapeHtml(o.customer_name)}</span>
+              <span style="background:#eadcc8; color:#38271d !important; padding:5px 10px; border-radius:5px; font-weight:bold; display:inline-block;">📞 ${escapeHtml(o.phone)}</span>
+            </div>
+          </div>
+          <div>
+            <span class="status-badge">${escapeHtml(o.status)}</span>
+          </div>
+        </div>
+        <div style="font-size: 14px; margin-bottom: 12px; line-height:1.5; color:#38271d;">
+          <strong>Способ:</strong> ${escapeHtml(o.delivery)}<br>
+          ${o.comment ? `<strong>Комментарий:</strong> ${escapeHtml(o.comment)}` : ''}
+        </div>
+        <div style="background:#f7efe2; padding:10px 15px; border-radius:8px;">
+          <ul style="font-size: 14px; margin: 0; padding-left: 20px; color:#4b2b1b;">
+            ${o.items.map(it => `<li style="margin-bottom:5px;">${escapeHtml(it.product_name)} × ${it.quantity} = <b>${money(it.unit_price * it.quantity)}</b></li>`).join("")}
+          </ul>
+        </div>
+        <div style="text-align:right; font-weight:bold; font-size:20px; margin-top:15px; color:#754326;">Итого: ${money(o.total)}</div>
+      </div>
+    `).join("");
+  } catch (err) {
+    list.innerHTML = `<p style="color:#c0392b; font-weight:bold;">Ошибка загрузки: ${err.message}</p>`;
+  }
+}
+
+// --- РЕГИСТРАЦИЯ, ВХОД И ИСТОРИЯ ЗАКАЗОВ ---
+const accountDialog = $("#accountDialog");
+let pendingEmail = "";
+function authMessage(message, isError=false) {
+  const el = $("#authMessage"); if (el) { el.textContent = message; el.style.color = isError ? "#b3261e" : "#754326"; }
+}
+function showAuthMode(mode) {
+  $("#loginForm").hidden = mode !== "login";
+  $("#signupForm").hidden = mode !== "signup";
+  $("#otpForm").hidden = true;
+  $("#showLogin").style.background = mode === "login" ? "#754326" : "#eadcc8";
+  $("#showLogin").style.color = mode === "login" ? "white" : "#38271d";
+  $("#showSignup").style.background = mode === "signup" ? "#754326" : "#eadcc8";
+  $("#showSignup").style.color = mode === "signup" ? "white" : "#38271d";
+  authMessage("");
+}
+async function openAccount() {
+  accountDialog.showModal();
+  const { data: { session } } = await db.auth.getSession();
+  $("#authForms").hidden = !!session;
+  $("#accountHome").hidden = !session;
+  if (session) await loadMyOrders(session);
+  else showAuthMode("login");
+}
+$("#accountBtn").addEventListener("click", openAccount);
+$("#accountBtnMobile").addEventListener("click", openAccount);
+accountDialog.querySelector("[data-account-close]").addEventListener("click", () => accountDialog.close());
+accountDialog.addEventListener("click", e => { if (e.target === accountDialog) accountDialog.close(); });
+$("#showLogin").addEventListener("click", () => showAuthMode("login"));
+$("#showSignup").addEventListener("click", () => showAuthMode("signup"));
+$("#signupForm").addEventListener("submit", async e => {
+  e.preventDefault(); const f=e.currentTarget; const btn=f.querySelector("button[type=submit]");
+  btn.disabled=true; authMessage("Отправляем код на почту…");
+  pendingEmail=f.email.value.trim().toLowerCase();
+  try {
+    const { error } = await db.auth.signUp({ email: pendingEmail, password: f.password.value, options: { data: { full_name: f.name.value.trim() } } });
+    if (error) throw error;
+    $("#loginForm").hidden=true; f.hidden=true; $("#otpForm").hidden=false;
+    authMessage("Код отправлен на " + pendingEmail + ". Проверьте папку «Спам», если письма нет.");
+  } catch(err) { authMessage(err.message, true); }
+  finally { btn.disabled=false; }
+});
+$("#otpForm").addEventListener("submit", async e => {
+  e.preventDefault(); const token=e.currentTarget.token.value.trim();
+  const { data, error } = await db.auth.verifyOtp({ email: pendingEmail, token, type: "signup" });
+  if (error) { authMessage(error.message, true); return; }
+  $("#authForms").hidden=true; $("#accountHome").hidden=false; await loadMyOrders(data.session);
+});
+$("#resendCode").addEventListener("click", async () => {
+  const { error } = await db.auth.resend({ type: "signup", email: pendingEmail });
+  authMessage(error ? error.message : "Новый код отправлен на почту.", !!error);
+});
+$("#loginForm").addEventListener("submit", async e => {
+  e.preventDefault(); const f=e.currentTarget; const btn=f.querySelector("button[type=submit]"); btn.disabled=true;
+  const { data, error } = await db.auth.signInWithPassword({ email:f.email.value.trim(), password:f.password.value });
+  btn.disabled=false;
+  if (error) { authMessage(error.message, true); return; }
+  $("#authForms").hidden=true; $("#accountHome").hidden=false; await loadMyOrders(data.session);
+});
+async function loadMyOrders(session) {
+  $("#accountEmail").textContent=session.user.email || "";
+  const box=$("#myOrders"); box.innerHTML="<p>Загрузка заказов…</p>";
+  const { data, error } = await db.rpc("get_my_orders");
+  if (error) { box.innerHTML=`<p style="color:#b3261e">Не удалось загрузить заказы: ${escapeHtml(error.message)}</p>`; return; }
+  if (!data || !data.length) { box.innerHTML="<p style='padding:18px 0;color:#927b68;'>Пока заказов нет. Ваши будущие заказы появятся здесь.</p>"; return; }
+  box.innerHTML=data.map(o=>`<article style="border:1px solid #eadcc8;border-radius:12px;padding:14px;margin:10px 0;background:#fffdf9;color:#38271d;">
+    <div style="display:flex;justify-content:space-between;gap:8px;"><b>Заказ №${o.id}</b><b>${money(o.total)}</b></div>
+    <small style="color:#927b68">${new Date(o.created_at).toLocaleString("ru-RU")} · ${escapeHtml(o.status || "Принят")}</small>
+    <ul style="padding-left:20px;margin-top:8px;">${(o.items||[]).map(i=>`<li>${escapeHtml(i.product_name)} × ${i.quantity}</li>`).join("")}</ul>
+  </article>`).join("");
+}
+$("#accountLogout").addEventListener("click", async () => {
+  const { error }=await db.auth.signOut(); if(error){alert(error.message);return;}
+  $("#accountHome").hidden=true; $("#authForms").hidden=false; showAuthMode("login");
+});
+db.auth.onAuthStateChange((_event, session) => {
+  const label=session ? "👤 Мой аккаунт" : "👤 Аккаунт";
+  $("#accountBtn").textContent=label;
+});
+
+// ИНИЦИАЛИЗАЦИЯ
+loadProducts();
+updateCartUI();
+</script>
+</body>
+</html>
